@@ -7,7 +7,7 @@ import datetime
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-Local_TZ = ZoneInfo("America/Indiana/Indianapolis")
+LOCAL_TZ = ZoneInfo("America/Indiana/Indianapolis")
 
 def to_local(value): # all-day events are just normal dates, floating times have no timezone
     if not isinstance(value, datetime.datetime):
@@ -137,15 +137,17 @@ for assignment in total_assignment_time_list :
         block['freetime_duration'] -= datetime.timedelta(seconds=allotted)
         if block['freetime_duration'].total_seconds() <= 0:
             freetime_index += 1
-Schedule_Calendar = Calendar()
+Schedule_Calendar = IcsCalendar()
 for each_block in study_block_list :
     Scheduled_Study_Blocks = Event()
     Scheduled_Study_Blocks.name = each_block['study_name']
     Scheduled_Study_Blocks.begin = each_block['study_time_start']
     Scheduled_Study_Blocks.end = each_block['study_time_end']
     Schedule_Calendar.events.add(Scheduled_Study_Blocks)
-with open("my.ics", "w") as f:
-    f.write(Schedule_Calendar.serialize())
+# ics already supplies CRLF line endings. Serialize before opening the output.
+schedule_text = Schedule_Calendar.serialize()
+with open("my.ics", "w", encoding="utf-8", newline="") as f:
+    f.write(schedule_text)
 
 #maybe add meal times?
 #MaxStudyBlockDuration = 7200
